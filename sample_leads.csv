@@ -1,0 +1,6 @@
+full_name,email,phone,college_name,interested_course,status,follow_up_type,next_follow_up_date,notes
+Rohan Phegade,rohan.test@example.com,9876543210,MIT College,Python Full Stack,new,pending,2026-01-20,Interested in weekend batch
+Priya Sharma,priya.test@example.com,9876543211,ABC University,Data Science,contacted,pending,2026-01-22,Prefers online classes
+Amit Kumar,amit.test@example.com,9876543212,XYZ Institute,Web Development,new,pending,2026-01-25,Called once - very interested
+Sneha Patel,sneha.test@example.com,9876543213,PQR College,Machine Learning,contacted,done,2026-01-18,Follow-up completed
+Rahul Verma,rahul.test@example.com,9876543214,LMN University,Full Stack Development,need_follow_up,pending,2026-01-21,Needs more information about fees

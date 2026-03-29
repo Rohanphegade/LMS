@@ -1,0 +1,207 @@
+{% extends 'ai/base.html' %}
+
+{% block title %}Lead Intelligence - {{ block.super }}{% endblock %}
+
+{% block ai_content %}
+
+<!-- Header -->
+<div class="ai-gradient-bg">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h2 class="fw-bold mb-2">
+                <i class="bi bi-graph-up-arrow me-2"></i>Lead Intelligence
+            </h2>
+            <p class="mb-0">AI-powered lead prioritization and follow-up recommendations</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'ai:dashboard' %}" class="btn btn-ai-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Analysis Options -->
+    <div class="col-lg-4">
+        <div class="ai-card">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-sliders me-2"></i>Analysis Type
+            </h5>
+
+            <form id="leadForm">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Select Analysis</label>
+                    <select class="form-select" id="queryType" required>
+                        <option value="prioritize" selected>Lead Prioritization</option>
+                        <option value="follow_up">Follow-Up Suggestions</option>
+                        <option value="summary">Lead Summary</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-ai-primary w-100" id="analyzeBtn">
+                    <i class="bi bi-graph-up me-2"></i>Analyze Leads
+                </button>
+            </form>
+        </div>
+
+        <!-- Lead Priority Legend -->
+        <div class="ai-card mt-3">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-thermometer-half me-2"></i>Priority Levels
+            </h6>
+            <div class="mb-2">
+                <span class="feature-badge badge-hot">🔥 Hot</span>
+                <small class="text-muted d-block mt-1">High priority, immediate action needed</small>
+            </div>
+            <div class="mb-2">
+                <span class="feature-badge badge-warm">🌡️ Warm</span>
+                <small class="text-muted d-block mt-1">Medium priority, follow up this week</small>
+            </div>
+            <div class="mb-0">
+                <span class="feature-badge badge-cold">❄️ Cold</span>
+                <small class="text-muted d-block mt-1">Low priority, periodic check-in</small>
+            </div>
+        </div>
+
+        <!-- Important Note -->
+        <div class="alert-ai mt-3">
+            <h6 class="fw-bold mb-2">
+                <i class="bi bi-info-circle-fill me-2"></i>Important
+            </h6>
+            <small>
+                AI provides suggestions only. Lead status updates must be done manually to maintain accuracy.
+            </small>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="col-lg-8">
+        <div class="ai-card" id="resultsCard">
+            <div class="text-center py-5" id="emptyState">
+                <i class="bi bi-graph-up-arrow" style="font-size: 4rem; color: #667eea; opacity: 0.3;"></i>
+                <h5 class="text-muted mt-3">Select analysis type and click "Analyze Leads"</h5>
+                <p class="text-muted">Get AI-powered insights about your leads</p>
+            </div>
+
+            <div id="resultsContent" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-robot me-2"></i>AI Analysis Results
+                    </h5>
+                    <button class="btn btn-sm btn-ai-secondary" onclick="exportResults()">
+                        <i class="bi bi-download me-1"></i>Export
+                    </button>
+                </div>
+
+                <div id="aiResponse" class="p-3 bg-light rounded"></div>
+
+                <div id="leadStats" class="row mt-4" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const leadForm = document.getElementById('leadForm');
+    const emptyState = document.getElementById('emptyState');
+    const resultsContent = document.getElementById('resultsContent');
+
+    leadForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const queryType = document.getElementById('queryType').value;
+
+        emptyState.style.display = 'none';
+        resultsContent.style.display = 'block';
+        document.getElementById('aiResponse').innerHTML = `
+            <div class="text-center py-4">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-3 text-muted">Analyzing leads...</p>
+            </div>
+        `;
+
+        showLoading('analyzeBtn');
+
+        try {
+            const response = await fetch('{% url "ai:lead_intelligence_api" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ query_type: queryType })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                const formattedAnswer = formatAIResponse(data.answer);
+                document.getElementById('aiResponse').innerHTML = formattedAnswer;
+
+                if (data.metadata && queryType === 'prioritize') {
+                    displayLeadStats(data.metadata);
+                }
+
+                showSuccess('Analysis complete!');
+            } else {
+                document.getElementById('aiResponse').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        ${data.error || 'Failed to analyze leads.'}
+                    </div>
+                `;
+            }
+        } catch (error) {
+            document.getElementById('aiResponse').innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Network error. Please try again.
+                </div>
+            `;
+        } finally {
+            hideLoading('analyzeBtn', '<i class="bi bi-graph-up me-2"></i>Analyze Leads');
+        }
+    });
+
+    function displayLeadStats(metadata) {
+        const statsHTML = `
+            <div class="col-md-4">
+                <div class="text-center p-3 bg-light rounded">
+                    <div class="fw-bold text-danger" style="font-size: 1.8rem;">${metadata.hot_count || 0}</div>
+                    <small class="text-muted">Hot Leads</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center p-3 bg-light rounded">
+                    <div class="fw-bold text-warning" style="font-size: 1.8rem;">${metadata.warm_count || 0}</div>
+                    <small class="text-muted">Warm Leads</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center p-3 bg-light rounded">
+                    <div class="fw-bold text-info" style="font-size: 1.8rem;">${metadata.cold_count || 0}</div>
+                    <small class="text-muted">Cold Leads</small>
+                </div>
+            </div>
+        `;
+        document.getElementById('leadStats').innerHTML = statsHTML;
+        document.getElementById('leadStats').style.display = 'flex';
+    }
+
+    function exportResults() {
+        const results = document.getElementById('aiResponse').innerText;
+        const blob = new Blob([results], { type: 'text/plain' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `lead_analysis_${new Date().toISOString().split('T')[0]}.txt`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+        showSuccess('Results exported!');
+    }
+</script>
+
+{% endblock %}

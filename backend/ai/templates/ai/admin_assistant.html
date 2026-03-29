@@ -1,0 +1,200 @@
+{% extends 'ai/base.html' %}
+
+{% block title %}Admin Assistant - {{ block.super }}{% endblock %}
+
+{% block ai_content %}
+
+<!-- Header -->
+<div class="ai-gradient-bg">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h2 class="fw-bold mb-2">
+                <i class="bi bi-chat-dots-fill me-2"></i>Admin Assistant
+            </h2>
+            <p class="mb-0">Ask questions about students, leads, attendance, fees, and documents in natural language</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'ai:dashboard' %}" class="btn btn-ai-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Chat Interface -->
+    <div class="col-lg-8">
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <!-- Welcome message -->
+                <div class="message ai">
+                    <div class="message-bubble">
+                        <strong>👋 Hello! I'm your AI Admin Assistant.</strong><br><br>
+                        I can help you with questions about:<br>
+                        • Students and their information<br>
+                        • Leads and follow-ups<br>
+                        • Attendance records<br>
+                        • Fee payments and accounts<br>
+                        • Document status<br><br>
+                        Try asking me something like "Which students have pending fees?" or click a quick action on the
+                        right!
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-container">
+                <form id="chatForm" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="text" class="form-control chat-input flex-grow-1" id="userQuery"
+                        placeholder="Ask me anything about your students, leads, fees..." autocomplete="off" required>
+                    <button type="submit" class="btn btn-ai-primary" id="sendBtn">
+                        <i class="bi bi-send-fill me-2"></i>Send
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Sidebar -->
+    <div class="col-lg-4">
+        <div class="ai-card">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-lightning-charge-fill me-2"></i>Quick Actions
+            </h5>
+
+            <div class="quick-action-btn" onclick="askQuestion('Which students have pending fees?')">
+                <i class="bi bi-cash-coin text-danger me-2"></i>
+                <strong>Pending Fees</strong><br>
+                <small class="text-muted">Show students with unpaid fees</small>
+            </div>
+
+            <div class="quick-action-btn" onclick="askQuestion('Which students have low attendance?')">
+                <i class="bi bi-calendar-x text-warning me-2"></i>
+                <strong>Low Attendance</strong><br>
+                <small class="text-muted">Students below 75% attendance</small>
+            </div>
+
+            <div class="quick-action-btn" onclick="askQuestion('Which leads need follow-up?')">
+                <i class="bi bi-person-plus text-primary me-2"></i>
+                <strong>Lead Follow-ups</strong><br>
+                <small class="text-muted">Leads requiring attention</small>
+            </div>
+
+            <div class="quick-action-btn" onclick="askQuestion('Which students have missing documents?')">
+                <i class="bi bi-file-earmark-x text-danger me-2"></i>
+                <strong>Missing Documents</strong><br>
+                <small class="text-muted">Students with incomplete docs</small>
+            </div>
+
+            <div class="quick-action-btn" onclick="askQuestion('Show me student enrollment trends')">
+                <i class="bi bi-graph-up text-success me-2"></i>
+                <strong>Enrollment Trends</strong><br>
+                <small class="text-muted">Recent enrollment patterns</small>
+            </div>
+
+            <div class="quick-action-btn" onclick="askQuestion('Which courses have the most students?')">
+                <i class="bi bi-book text-info me-2"></i>
+                <strong>Popular Courses</strong><br>
+                <small class="text-muted">Course enrollment stats</small>
+            </div>
+        </div>
+
+        <!-- Tips Card -->
+        <div class="ai-card mt-3">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-lightbulb-fill text-warning me-2"></i>Pro Tips
+            </h6>
+            <ul class="small text-muted mb-0 ps-3">
+                <li class="mb-2">Be specific in your questions</li>
+                <li class="mb-2">You can ask follow-up questions</li>
+                <li class="mb-2">Try combining multiple criteria</li>
+                <li class="mb-0">Use natural, conversational language</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    const chatForm = document.getElementById('chatForm');
+    const chatMessages = document.getElementById('chatMessages');
+    const userQueryInput = document.getElementById('userQuery');
+
+    chatForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const query = userQueryInput.value.trim();
+        if (!query) return;
+
+        // Add user message
+        addMessage(chatMessages, query, true);
+
+        // Clear input
+        userQueryInput.value = '';
+
+        // Show typing indicator
+        showTypingIndicator(chatMessages);
+
+        // Show loading on button
+        showLoading('sendBtn');
+
+        try {
+            const response = await fetch('{% url "ai:admin_assistant_api" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ query: query })
+            });
+
+            const data = await response.json();
+
+            // Hide typing indicator
+            hideTypingIndicator();
+
+            if (response.ok) {
+                // Add AI response
+                const formattedAnswer = formatAIResponse(data.answer);
+                let aiMessage = `<strong>🤖 AI Response:</strong><br><br>${formattedAnswer}`;
+
+                // Add metadata if available
+                if (data.metadata) {
+                    aiMessage += '<br><br><small class="text-muted">';
+                    aiMessage += '<i class="bi bi-info-circle me-1"></i>';
+                    aiMessage += `Sources: ${data.sources.join(', ')}`;
+                    aiMessage += '</small>';
+                }
+
+                addMessage(chatMessages, aiMessage, false);
+            } else {
+                addMessage(chatMessages, `<strong>❌ Error:</strong><br>${data.error || 'Failed to get response. Please try again.'}`, false);
+            }
+        } catch (error) {
+            hideTypingIndicator();
+            addMessage(chatMessages, `<strong>❌ Error:</strong><br>Network error. Please check your connection and try again.`, false);
+            console.error('Error:', error);
+        } finally {
+            hideLoading('sendBtn', '<i class="bi bi-send-fill me-2"></i>Send');
+        }
+    });
+
+    function askQuestion(question) {
+        userQueryInput.value = question;
+        chatForm.dispatchEvent(new Event('submit'));
+    }
+
+    // Focus on input when page loads
+    window.addEventListener('load', function () {
+        userQueryInput.focus();
+    });
+
+    // Allow Enter to send, Shift+Enter for new line
+    userQueryInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            chatForm.dispatchEvent(new Event('submit'));
+        }
+    });
+</script>
+
+{% endblock %}

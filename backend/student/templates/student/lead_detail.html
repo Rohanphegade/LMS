@@ -1,0 +1,130 @@
+{% extends "dashboard/base.html" %}
+{% load tz %}
+
+{% block title %}Lead Details{% endblock %}
+
+{% block content %}
+<h2>Lead Details</h2>
+
+<div class="card mt-3">
+  <div class="card-body">
+
+    <p><strong>Name:</strong> {{ lead.full_name }}</p>
+    <p><strong>Email:</strong> {{ lead.email }}</p>
+    <p><strong>Phone:</strong> {{ lead.phone }}</p>
+    <p><strong>Interested Course:</strong> {{ lead.interested_course }}</p>
+    <p><strong>Status:</strong> {{ lead.status }}</p>
+
+    <!-- ✅ FIXED CREATED AT -->
+    <p>
+      <strong>Created At:</strong>
+      <i class="bi bi-calendar-event me-1"></i>
+      {{ lead.created_at|localtime|date:"d M Y, g:i A" }}
+    </p>
+
+    <hr>
+
+    <!-- AI PRIORITY -->
+    <h5><i class="bi bi-cpu me-2"></i>AI Priority Analysis</h5>
+
+    <p>
+      <strong>Priority Level:</strong>
+      {% if lead.priority == 'high' %}
+      <span class="badge bg-danger">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i> High Priority
+      </span>
+      {% elif lead.priority == 'medium' %}
+      <span class="badge bg-warning text-dark">
+        <i class="bi bi-dash-circle-fill me-1"></i> Medium Priority
+      </span>
+      {% else %}
+      <span class="badge bg-success">
+        <i class="bi bi-check-circle-fill me-1"></i> Low Priority
+      </span>
+      {% endif %}
+    </p>
+
+    <p><strong>Lead Score:</strong> {{ lead.lead_score }}/100</p>
+
+    <div class="progress" style="height: 22px;">
+      <div class="progress-bar 
+        {% if lead.lead_score >= 60 %}bg-danger
+        {% elif lead.lead_score >= 30 %}bg-warning
+        {% else %}bg-success{% endif %}" style="width: {{ lead.lead_score }}%;">
+        {{ lead.lead_score }}%
+      </div>
+    </div>
+
+    <!-- AI EXPLANATION -->
+    {% if ai_explanation %}
+    <div class="alert alert-light border mt-3">
+      <h6 class="mb-2">
+        <i class="bi bi-lightbulb me-1"></i> Why This Priority?
+      </h6>
+
+      <p><strong>{{ ai_explanation.summary }}</strong></p>
+
+      <ul class="mb-2">
+        {% for reason in ai_explanation.reasons %}
+        <li>{{ reason }}</li>
+        {% endfor %}
+      </ul>
+
+      <div class="alert alert-info mb-0 mt-2">
+        <strong>
+          <i class="bi bi-bell me-1"></i> Action Required:
+        </strong>
+        {{ ai_explanation.action_required }}
+      </div>
+    </div>
+    {% endif %}
+
+    <hr>
+
+    <!-- FOLLOW UP -->
+    <h5><i class="bi bi-clock-history me-2"></i>Follow-up Information</h5>
+
+    <p>
+      <strong>Follow-up Type:</strong>
+      {{ lead.get_follow_up_type_display }}
+    </p>
+
+    <p>
+      <strong>Next Follow-up Date:</strong>
+      {% if lead.next_follow_up_date %}
+      <i class="bi bi-calendar-check me-1"></i>
+      {{ lead.next_follow_up_date|date:"d M Y" }}
+      {% else %}
+      <span class="text-muted">Not scheduled</span>
+      {% endif %}
+    </p>
+
+    {% if lead.notes %}
+    <p>
+      <strong>Notes / Remarks:</strong><br>
+      {{ lead.notes }}
+    </p>
+    {% endif %}
+
+    <hr>
+
+    <!-- ACTION BUTTONS -->
+    <a href="{% url 'lead_update' lead.pk %}" class="btn btn-warning">
+      ✏️ Edit Lead
+    </a>
+
+    <a href="{% url 'lead_convert' lead.pk %}" class="btn btn-primary">
+      🔄 Convert to Student
+    </a>
+
+    <a href="{% url 'lead_delete' lead.pk %}" class="btn btn-danger">
+      🗑 Delete Lead
+    </a>
+
+    <a href="{% url 'lead_list' %}" class="btn btn-secondary">
+      ⬅ Back to Leads
+    </a>
+
+  </div>
+</div>
+{% endblock %}

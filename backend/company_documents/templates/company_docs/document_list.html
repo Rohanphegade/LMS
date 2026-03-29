@@ -1,0 +1,109 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Company Documents{% endblock %}
+
+{% block navbar %}
+<div class="navbar-top">
+    <h2>Company Documents</h2>
+    <div>
+        {% if is_admin %}
+        <a href="{% url 'upload_company_document' %}" class="btn btn-primary">
+            <i class="bi bi-cloud-upload-fill me-2"></i>Upload Document
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Search Form -->
+    <div class="card card-custom mb-4">
+        <div class="card-body">
+            <form method="get" action="{% url 'company_document_list' %}">
+                <div class="row align-items-end">
+                    <div class="col-md-10">
+                        {{ search_form.query }}
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search me-2"></i>Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Documents Table -->
+    <div class="card card-custom">
+        <div class="card-body">
+            <h5 class="card-title">All Company Documents</h5>
+            
+            {% if documents %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Document Title</th>
+                            <th>Description</th>
+                            <th>File Type</th>
+                            <th>Uploaded Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in documents %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td><strong>{{ doc.title }}</strong></td>
+                            <td>{{ doc.description|truncatewords:10|default:"—" }}</td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    {{ doc.get_file_extension|upper }}
+                                </span>
+                            </td>
+                            <td>{{ doc.uploaded_at|date:"M d, Y" }}</td>
+                            <td>
+                                <a href="{% url 'view_company_document' doc.id %}" 
+                                   class="btn btn-sm btn-info text-white" 
+                                   title="View/Download">
+                                    <i class="bi bi-eye-fill"></i>
+                                </a>
+                                {% if is_admin %}
+                                <a href="{% url 'delete_company_document' doc.id %}" 
+                                   class="btn btn-sm btn-danger" 
+                                   title="Delete">
+                                    <i class="bi bi-trash-fill"></i>
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle me-2"></i>
+                No company documents found. 
+                {% if is_admin %}
+                <a href="{% url 'upload_company_document' %}">Upload your first document</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

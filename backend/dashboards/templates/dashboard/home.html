@@ -1,0 +1,236 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4 text-dark fw-bold">Dashboard</h1>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <!-- Total Students -->
+        <div class="col-md-3 mb-4">
+            <div class="card card-custom bg-white h-100 shadow-sm">
+                <div class="card-body d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="bi bi-people-fill text-primary" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <div>
+                        <h2 class="mb-0 fw-bold text-primary">{{ total_students }}</h2>
+                        <small class="text-muted text-uppercase"
+                            style="font-size: 0.75rem; letter-spacing: 0.5px;">Total Students</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Total Leads -->
+        <div class="col-md-3 mb-4">
+            <div class="card card-custom bg-white h-100 shadow-sm">
+                <div class="card-body d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="bi bi-person-check-fill text-warning" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <div>
+                        <h2 class="mb-0 fw-bold text-warning">{{ total_leads }}</h2>
+                        <small class="text-muted text-uppercase"
+                            style="font-size: 0.75rem; letter-spacing: 0.5px;">Total Leads</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Total Documents -->
+        <div class="col-md-3 mb-4">
+            <div class="card card-custom bg-white h-100 shadow-sm">
+                <div class="card-body d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="bi bi-folder-fill text-info" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <div>
+                        <h2 class="mb-0 fw-bold text-info">{{ total_documents }}</h2>
+                        <small class="text-muted text-uppercase"
+                            style="font-size: 0.75rem; letter-spacing: 0.5px;">Total Documents</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Total Fees -->
+        <div class="col-md-3 mb-4">
+            <div class="card card-custom bg-white h-100 shadow-sm">
+                <div class="card-body d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="bi bi-cash-stack text-success" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <div>
+                        <h2 class="mb-0 fw-bold text-success">₹{{ total_fees|floatformat:0 }}</h2>
+                        <small class="text-muted text-uppercase"
+                            style="font-size: 0.75rem; letter-spacing: 0.5px;">Total Fees</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fees Summary Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card card-custom bg-white shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-4 fw-bold">Fees Overview</h5>
+                    <div class="row text-center mb-3">
+                        <!-- Paid Fees -->
+                        <div class="col-md-6">
+                            <small class="text-success text-uppercase d-block mb-1"
+                                style="font-weight: 600; font-size: 0.75rem; letter-spacing: 0.5px;">Paid</small>
+                            <h3 class="fw-bold mb-0">₹{{ paid_fees|floatformat:2 }}</h3>
+                        </div>
+                        <!-- Pending Fees -->
+                        <div class="col-md-6">
+                            <small class="text-danger text-uppercase d-block mb-1"
+                                style="font-weight: 600; font-size: 0.75rem; letter-spacing: 0.5px;">Pending</small>
+                            <h3 class="fw-bold mb-0">₹{{ pending_fees|floatformat:2 }}</h3>
+                        </div>
+                    </div>
+                    <div class="progress" style="height: 20px; border-radius: 10px;">
+                        {% widthratio paid_fees total_fees 100 as paid_pct %}
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ paid_pct }}%"
+                            aria-valuenow="{{ paid_fees }}" aria-valuemin="0" aria-valuemax="{{ total_fees }}">
+                            <small class="fw-semibold">{{ paid_pct }}%</small>
+                        </div>
+                        <div class="progress-bar bg-danger" role="progressbar" style="width: 100%"
+                            aria-valuenow="{{ pending_fees }}" aria-valuemin="0" aria-valuemax="{{ total_fees }}">
+                            <small class="fw-semibold">Pending</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row">
+        <!-- Monthly Admissions Chart -->
+        <div class="col-md-8 mb-4">
+            <div class="card card-custom bg-white shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-3 fw-bold">Monthly Admissions</h5>
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="admissionsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Student Status Chart -->
+        <div class="col-md-4 mb-4">
+            <div class="card card-custom bg-white shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-3 fw-bold">Student Status</h5>
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Data from Django View
+    const admissionLabels = {{ admission_labels| safe }};
+    const admissionData = {{ admission_data| safe }};
+    const statusLabels = {{ status_labels| safe }};
+    const statusData = {{ status_data| safe }};
+
+    // --- Admissions Chart (Gradient Bar) ---
+    const ctxAdmissions = document.getElementById('admissionsChart').getContext('2d');
+
+    // Create Gradient
+    let gradient = ctxAdmissions.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, '#5e35b1'); // Deep Purple
+    gradient.addColorStop(1, '#1e88e5'); // Blue
+
+    new Chart(ctxAdmissions, {
+        type: 'bar',
+        data: {
+            labels: admissionLabels,
+            datasets: [{
+                label: 'Admissions',
+                data: admissionData,
+                backgroundColor: gradient,
+                borderRadius: 6,
+                barPercentage: 0.6,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        display: true,
+                        color: '#f0f0f0',
+                        drawBorder: false
+                    },
+                    ticks: {
+                        font: { size: 11 },
+                        color: '#666'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false,
+                        drawBorder: false
+                    },
+                    ticks: {
+                        font: { size: 11 },
+                        color: '#666'
+                    }
+                }
+            }
+        }
+    });
+
+    // --- Status Chart (Doughnut) ---
+    const ctxStatus = document.getElementById('statusChart').getContext('2d');
+
+    // Professional colors: Active=Green, Completed=Blue
+    const statusColors = statusLabels.map(label => {
+        if (label === 'Active') return '#28a745'; // Bootstrap Success Green
+        if (label === 'Completed') return '#0d6efd'; // Bootstrap Primary Blue
+        return '#e0e0e0'; // Default Grey
+    });
+
+    new Chart(ctxStatus, {
+        type: 'doughnut',
+        data: {
+            labels: statusLabels,
+            datasets: [{
+                data: statusData,
+                backgroundColor: statusColors,
+                borderWidth: 0,
+                hoverOffset: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '70%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 15,
+                        pointStyle: 'circle',
+                        font: { size: 12 }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

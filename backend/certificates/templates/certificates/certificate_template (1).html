@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Certificate of Completion – {{ recipient_name }}</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: #e0e0e0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .certificate-wrapper {
+      width: 1000px;
+      padding: 6px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #00aaff, #0044cc);
+    }
+
+    .certificate {
+      width: 100%;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #0099ee 0%, #0055cc 50%, #003399 100%);
+      padding: 40px 50px 36px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 30px;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 54px;
+      height: 54px;
+    }
+
+    .logo-text {
+      line-height: 1.15;
+    }
+
+    .logo-text .brand {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #ffffff;
+    }
+
+    .logo-text .tagline {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,0.85);
+    }
+
+    .iso-badge {
+      border: 2px solid white;
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: white;
+      white-space: nowrap;
+    }
+
+    /* ── Title ── */
+    .title-section {
+      text-align: center;
+      margin: 10px 0 40px;
+    }
+
+    .cert-title {
+      font-size: 52px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0,0,100,0.3);
+    }
+
+    /* ── Body Text ── */
+    .body-text {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .certify-line {
+      font-size: 18px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.92);
+      margin-bottom: 20px;
+    }
+
+    .recipient-name {
+      font-size: 30px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .completion-line {
+      font-size: 18px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.92);
+    }
+
+    .course-name {
+      font-weight: 700;
+    }
+
+    /* ── Details Grid ── */
+    .details-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 40px;
+    }
+
+    .left-details, .right-details {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .detail-line {
+      font-size: 15px;
+      font-weight: 600;
+      color: #7dd3fc;
+    }
+
+    .detail-line span {
+      color: white;
+      font-weight: 400;
+    }
+
+    /* ── Signature block ── */
+    .signature-block {
+      text-align: center;
+    }
+
+    .validate-text {
+      font-size: 13px;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 16px;
+    }
+
+    .validate-text a {
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+    }
+
+    .sig-img {
+      height: 50px;
+      margin-bottom: 4px;
+      filter: brightness(0) invert(1);
+    }
+
+    .sig-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .sig-title {
+      font-size: 13px;
+      color: rgba(255,255,255,0.8);
+    }
+
+    /* ── Footer bar ── */
+    .footer-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      color: #0055cc;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 20px;
+      display: flex;
+      gap: 20px;
+      border-radius: 0 0 14px 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="certificate-wrapper">
+  <div class="certificate">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="logo-area">
+        <!-- SimpleSphere Technologies Logo: two interlocked rounded squares -->
+        <svg class="logo-icon" viewBox="0 0 54 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path fill-rule="evenodd" fill="white" d="
+            M 10 2
+            L 26 2
+            Q 34 2 34 10
+            L 34 26
+            Q 34 34 26 34
+            L 10 34
+            Q 2 34 2 26
+            L 2 10
+            Q 2 2 10 2
+            Z
+            M 28 20
+            L 44 20
+            Q 52 20 52 28
+            L 52 44
+            Q 52 52 44 52
+            L 28 52
+            Q 20 52 20 44
+            L 20 28
+            Q 20 20 28 20
+            Z
+          "/>
+        </svg>
+        <div class="logo-text">
+          <div class="brand">SIMPLESPHERE</div>
+          <div class="tagline">TECHNOLOGIES</div>
+        </div>
+      </div>
+      <div class="iso-badge">ISO 9001:2015 Certified</div>
+    </div>
+
+    <!-- Title -->
+    <div class="title-section">
+      <div class="cert-title">Certificate of Completion</div>
+    </div>
+
+    <!-- Body -->
+    <div class="body-text">
+      <div class="certify-line">This is to certify that</div>
+      <div class="recipient-name">{{ recipient_name }}</div>
+      <div class="completion-line">
+        has successfully completed the
+        <span class="course-name">{{ course_name }}</span>
+      </div>
+    </div>
+
+    <!-- Details + Signature -->
+    <div class="details-section">
+
+      <div class="left-details">
+        <div class="detail-line">Duration : <span>{{ duration }}</span></div>
+        <div class="detail-line">Provider : <span>{{ provider }}</span></div>
+      </div>
+
+      <div class="signature-block">
+        <div class="validate-text">
+          Validate at :
+          <a href="https://{{ validate_url }}" target="_blank">{{ validate_url }}</a>
+        </div>
+        {% if signature_image_path %}
+        <img class="sig-img" src="{{ signature_image_path }}" alt="Signature" />
+        {% else %}
+        <div style="height:50px;"></div>
+        {% endif %}
+        <div class="sig-name">{{ signatory_name }}</div>
+        <div class="sig-title">{{ signatory_title }}</div>
+      </div>
+
+      <div class="right-details">
+        <div class="detail-line">Date : <span>{{ issue_date }}</span></div>
+        <div class="detail-line">Certificate ID : <span>{{ certificate_id }}</span></div>
+      </div>
+
+    </div>
+
+    <!-- Footer bar -->
+    <div class="footer-bar">
+      <span>Certificate ID : {{ certificate_id }}</span>
+      <span>| Issued : {{ issue_date }}</span>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

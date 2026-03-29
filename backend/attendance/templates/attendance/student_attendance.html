@@ -1,0 +1,130 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Attendance - {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-1">{{ student.full_name }}</h2>
+            <p class="text-muted mb-0">
+                <i class="bi bi-book"></i> {{ student.course_name }} |
+                <i class="bi bi-envelope"></i> {{ student.email }}
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'export_student_attendance_csv' student.id %}"
+               class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-filetype-csv"></i> CSV
+            </a>
+
+            <a href="{% url 'export_student_attendance_excel' student.id %}"
+               class="btn btn-outline-success btn-sm">
+                <i class="bi bi-file-earmark-excel"></i> Excel
+            </a>
+
+            <a href="{% url 'attendance_student_list' %}"
+               class="btn btn-outline-dark btn-sm">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Calendar Card -->
+    <div class="card card-custom bg-white p-4">
+
+        <!-- Month Navigation -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a href="?year={{ prev_year }}&month={{ prev_month }}"
+               class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-chevron-left"></i> Previous
+            </a>
+
+            <h4 class="fw-bold mb-0">{{ month_name }} {{ year }}</h4>
+
+            <a href="?year={{ next_year }}&month={{ next_month }}"
+               class="btn btn-outline-primary btn-sm">
+                Next <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+
+        <!-- Calendar -->
+        <div class="table-responsive">
+            <table class="table table-bordered text-center">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mon</th><th>Tue</th><th>Wed</th>
+                        <th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% load attendance_extras %}
+                    {% for week in calendar %}
+                    <tr>
+                        {% for day in week %}
+                        <td style="height:120px;">
+                            {% if day %}
+                                {% make_date year month day as full_date %}
+
+                                {% if full_date in attendance_dict %}
+                                    {% if attendance_dict|get_item:full_date == 'present' %}
+                                        <div class="p-2 rounded bg-success bg-opacity-25 border border-success">
+                                            <strong>{{ day }}</strong>
+                                            <span class="badge bg-success d-block mt-1">Present</span>
+                                    {% else %}
+                                        <div class="p-2 rounded bg-danger bg-opacity-25 border border-danger">
+                                            <strong>{{ day }}</strong>
+                                            <span class="badge bg-danger d-block mt-1">Absent</span>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="p-2 rounded bg-light border">
+                                        <strong>{{ day }}</strong>
+                                {% endif %}
+
+                                {% if full_date <= today %}
+                                <div class="mt-2">
+                                    <form method="post" action="{% url 'mark_attendance' student.id %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="date" value="{{ full_date|date:'Y-m-d' }}">
+                                        <button name="status" value="present"
+                                                class="btn btn-success btn-sm w-100 mb-1">P</button>
+                                        <button name="status" value="absent"
+                                                class="btn btn-danger btn-sm w-100">A</button>
+                                    </form>
+                                </div>
+                                {% else %}
+                                    <small class="text-muted">Future</small>
+                                {% endif %}
+                                </div>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Legend -->
+        <div class="d-flex justify-content-center gap-3 mt-3">
+            <span class="badge bg-success">Present</span>
+            <span class="badge bg-danger">Absent</span>
+            <span class="badge bg-secondary">Not Marked</span>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+# Django Framework
+Django==4.2.11
+django-cors-headers==4.9.0
+python-dotenv==1.2.1
+gunicorn==23.0.0
+
+# Database & Storage
+psycopg2-binary==2.9.9
+django-storages[s3]==1.14.4
+boto3==1.42.34
+pillow==11.3.0
+
+# Tasks & Caching
+celery==5.6.2
+redis==7.0.1
+django-celery-beat==2.8.1
+django-timezone-field==7.2.1
+
+# AI & APIs
+google-generativeai==0.3.0
+
+# PDF Generation
+fpdf2==2.8.4
+
+# Excel Import/Export
+openpyxl==3.1.2
+
+# Error Tracking (Optional but used in settings.py)
+sentry-sdk==2.22.0

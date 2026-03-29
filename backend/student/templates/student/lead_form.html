@@ -1,0 +1,149 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Add Lead - Student Management Portal{% endblock %}
+
+{% block navbar %}
+<div class="navbar-top">
+  <h2><i class="bi bi-person-plus-fill me-2"></i>Add Lead</h2>
+  <div class="user-section">
+    {% if user.is_authenticated %}
+    <span class="username-display">
+      <i class="bi bi-person-circle me-1"></i>{{ user.username }}
+    </span>
+    <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm">
+      <i class="bi bi-box-arrow-right me-1"></i>Logout
+    </a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+{% if messages %}
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+{% endif %}
+
+<div class="container-fluid">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="card card-custom">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Lead Information</h5>
+        </div>
+
+        <div class="card-body p-4">
+
+          {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="row">
+              <!-- LEFT -->
+              <div class="col-md-6">
+
+                <div class="mb-3">
+                  <label class="form-label">Full Name *</label>
+                  <input type="text" name="full_name" value="{{ form.full_name.value|default:'' }}"
+                         class="form-control {% if form.full_name.errors %}is-invalid{% endif %}">
+                  {{ form.full_name.errors }}
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Phone *</label>
+                  <input type="text" name="phone" value="{{ form.phone.value|default:'' }}"
+                         class="form-control {% if form.phone.errors %}is-invalid{% endif %}">
+                  {{ form.phone.errors }}
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">College *</label>
+                  <input type="text" name="college_name" value="{{ form.college_name.value|default:'' }}"
+                         class="form-control {% if form.college_name.errors %}is-invalid{% endif %}">
+                  {{ form.college_name.errors }}
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Status *</label>
+                  <select name="status" class="form-select">
+                    <option value="new" {% if form.status.value == "new" or not form.status.value %}selected{% endif %}>New</option>
+                    <option value="contacted" {% if form.status.value == "contacted" %}selected{% endif %}>Contacted</option>
+                    <option value="converted" {% if form.status.value == "converted" %}selected{% endif %}>Converted</option>
+                  </select>
+                </div>
+
+              </div>
+
+              <!-- RIGHT -->
+              <div class="col-md-6">
+
+                <div class="mb-3">
+                  <label class="form-label">Email *</label>
+                  <input type="email" name="email" value="{{ form.email.value|default:'' }}"
+                         class="form-control {% if form.email.errors %}is-invalid{% endif %}">
+                  {{ form.email.errors }}
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Interested Course *</label>
+                  <input type="text" name="interested_course"
+                         value="{{ form.interested_course.value|default:'' }}"
+                         class="form-control {% if form.interested_course.errors %}is-invalid{% endif %}">
+                  {{ form.interested_course.errors }}
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Follow-up Type *</label>
+                  <select name="follow_up_type" class="form-select">
+                    <option value="pending" {% if form.follow_up_type.value == "pending" or not form.follow_up_type.value %}selected{% endif %}>
+                      Need Follow-up
+                    </option>
+                    <option value="done" {% if form.follow_up_type.value == "done" %}selected{% endif %}>
+                      Follow-up Done
+                    </option>
+                    <option value="not_interested" {% if form.follow_up_type.value == "not_interested" %}selected{% endif %}>
+                      Not Interested
+                    </option>
+                    <option value="converted" {% if form.follow_up_type.value == "converted" %}selected{% endif %}>
+                      Converted
+                    </option>
+                  </select>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Next Follow-up Date</label>
+                  <input type="date" name="next_follow_up_date"
+                         value="{{ form.next_follow_up_date.value|default:'' }}"
+                         class="form-control">
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Notes</label>
+                  <textarea name="notes" rows="3" class="form-control">{{ form.notes.value|default:'' }}</textarea>
+                </div>
+
+              </div>
+            </div>
+
+            <div class="text-end mt-3">
+              <a href="{% url 'lead_list' %}" class="btn btn-secondary">Back</a>
+              <button type="submit" class="btn btn-primary">Save Lead</button>
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

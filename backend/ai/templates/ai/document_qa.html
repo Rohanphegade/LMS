@@ -1,0 +1,180 @@
+{% extends 'ai/base.html' %}
+
+{% block title %}Document Q&A - {{ block.super }}{% endblock %}
+
+{% block ai_content %}
+
+<!-- Header -->
+<div class="ai-gradient-bg">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h2 class="fw-bold mb-2">
+                <i class="bi bi-file-earmark-text-fill me-2"></i>Document Q&A
+            </h2>
+            <p class="mb-0">Ask questions about document status, missing documents, and verification</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'ai:dashboard' %}" class="btn btn-ai-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Chat Interface -->
+    <div class="col-lg-8">
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <!-- Welcome message -->
+                <div class="message ai">
+                    <div class="message-bubble">
+                        <strong>📄 Document Q&A Assistant</strong><br><br>
+                        I can help you with:<br>
+                        • Missing document detection<br>
+                        • Document status queries<br>
+                        • Bulk document analysis<br>
+                        • Student-specific document info<br><br>
+                        Try asking: "Which students have missing Aadhaar cards?"
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-container">
+                <form id="chatForm" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="text" class="form-control chat-input flex-grow-1" id="userQuery"
+                        placeholder="Ask about document status..." autocomplete="off" required>
+                    <button type="submit" class="btn btn-ai-primary" id="sendBtn">
+                        <i class="bi bi-send-fill me-2"></i>Ask
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-lg-4">
+        <div class="ai-card">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-lightning-charge-fill me-2"></i>Quick Questions
+            </h5>
+
+            <div class="quick-action-btn" onclick="askQuestion('Which students have missing Aadhaar cards?')">
+                <i class="bi bi-file-earmark-x text-danger me-2"></i>
+                <strong>Missing Aadhaar</strong><br>
+                <small class="text-muted">Students without Aadhaar</small>
+            </div>
+
+            <div class="quick-action-btn" onclick="askQuestion('Which students have missing documents?')">
+                <i class="bi bi-files text-warning me-2"></i>
+                <strong>All Missing Docs</strong><br>
+                <small class="text-muted">Complete missing document list</small>
+            </div>
+
+            <div class="quick-action-btn" onclick="askQuestion('Which students have all documents uploaded?')">
+                <i class="bi bi-check-circle text-success me-2"></i>
+                <strong>Complete Documents</strong><br>
+                <small class="text-muted">Students with all docs</small>
+            </div>
+
+            <div class="quick-action-btn" onclick="askQuestion('Which document type is most commonly missing?')">
+                <i class="bi bi-graph-down text-info me-2"></i>
+                <strong>Most Missing Type</strong><br>
+                <small class="text-muted">Document gap analysis</small>
+            </div>
+
+            <div class="quick-action-btn" onclick="askQuestion('Show document upload status for recent students')">
+                <i class="bi bi-clock-history text-primary me-2"></i>
+                <strong>Recent Uploads</strong><br>
+                <small class="text-muted">Latest document activity</small>
+            </div>
+        </div>
+
+        <!-- Document Types Info -->
+        <div class="ai-card mt-3">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-info-circle me-2"></i>Document Types
+            </h6>
+            <div class="small">
+                <div class="mb-2">
+                    <span class="badge bg-primary">Aadhaar Card</span>
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-primary">Photo</span>
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-primary">Marksheet</span>
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-primary">Transfer Certificate</span>
+                </div>
+                <div class="mb-0">
+                    <span class="badge bg-secondary">Other</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const chatForm = document.getElementById('chatForm');
+    const chatMessages = document.getElementById('chatMessages');
+    const userQueryInput = document.getElementById('userQuery');
+
+    chatForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const query = userQueryInput.value.trim();
+        if (!query) return;
+
+        addMessage(chatMessages, query, true);
+        userQueryInput.value = '';
+        showTypingIndicator(chatMessages);
+        showLoading('sendBtn');
+
+        try {
+            const response = await fetch('{% url "ai:document_qa_api" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ query: query })
+            });
+
+            const data = await response.json();
+            hideTypingIndicator();
+
+            if (response.ok) {
+                const formattedAnswer = formatAIResponse(data.answer);
+                let aiMessage = `<strong>🤖 Document Analysis:</strong><br><br>${formattedAnswer}`;
+
+                if (data.metadata) {
+                    aiMessage += '<br><br><small class="text-muted">';
+                    aiMessage += '<i class="bi bi-info-circle me-1"></i>';
+                    aiMessage += `Sources: ${data.sources.join(', ')}`;
+                    aiMessage += '</small>';
+                }
+
+                addMessage(chatMessages, aiMessage, false);
+            } else {
+                addMessage(chatMessages, `<strong>❌ Error:</strong><br>${data.error || 'Failed to get response.'}`, false);
+            }
+        } catch (error) {
+            hideTypingIndicator();
+            addMessage(chatMessages, `<strong>❌ Error:</strong><br>Network error. Please try again.`, false);
+        } finally {
+            hideLoading('sendBtn', '<i class="bi bi-send-fill me-2"></i>Ask');
+        }
+    });
+
+    function askQuestion(question) {
+        userQueryInput.value = question;
+        chatForm.dispatchEvent(new Event('submit'));
+    }
+
+    window.addEventListener('load', () => userQueryInput.focus());
+</script>
+
+{% endblock %}

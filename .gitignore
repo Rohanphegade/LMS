@@ -1,0 +1,35 @@
+# Virtual environment
+.venv/
+venv
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Database
+db.sqlite3
+
+# Media files
+media/
+
+# Environment files
+.env
+
+#
+*.pem
+.pem
+student-portal-key.pem
+github_actions_key.pem
+github_actions_key
+# settings.py
+# core/settings.py
+
+
+# Open .gitignore and add these lines
+`nbackend/.env.production
+frontend/.env.production
+backend/.env
+*.env
+.env*
+!.env*.example
+backend/staticfiles/

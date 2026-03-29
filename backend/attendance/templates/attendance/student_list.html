@@ -1,0 +1,139 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Attendance - Student List{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Page Title -->
+    <h2 class="fw-bold mb-3">Attendance - Select Student</h2>
+
+    <!-- Filters + Export -->
+    <div class="card card-custom bg-white p-3 mb-3">
+        <form method="get" class="row g-3 align-items-end">
+
+            <!-- Name Filter -->
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Search by Name</label>
+                <input
+                    type="text"
+                    name="name"
+                    class="form-control"
+                    value="{{ name_query }}"
+                    placeholder="Enter student name"
+                >
+            </div>
+
+            <!-- Course Filter -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Course</label>
+                <select name="course" class="form-select">
+                    <option value="">All Courses</option>
+                    {% for course in all_courses %}
+                        <option value="{{ course }}"
+                                {% if course_filter == course %}selected{% endif %}>
+                            {{ course }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Buttons -->
+            <div class="col-md-5 d-flex flex-wrap gap-2">
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-funnel"></i> Apply
+                </button>
+
+                <a href="{% url 'attendance_student_list' %}"
+                   class="btn btn-outline-secondary">
+                    Clear
+                </a>
+
+                <!-- Course-wise / All Students Export -->
+                <a href="{% url 'export_course_attendance_csv' %}?course={{ course_filter }}"
+                   class="btn btn-outline-secondary">
+                    <i class="bi bi-filetype-csv"></i> CSV
+                </a>
+
+                <a href="{% url 'export_course_attendance_excel' %}?course={{ course_filter }}"
+                   class="btn btn-outline-success">
+                    <i class="bi bi-file-earmark-excel"></i> Excel
+                </a>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Student List Table -->
+    <div class="card card-custom bg-white p-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Course</th>
+                        <th>Email</th>
+                        <th style="width: 120px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student.full_name }}</td>
+                        <td>{{ student.course_name }}</td>
+                        <td>{{ student.email }}</td>
+                        <td>
+                            <a href="{% url 'attendance_student_detail' student.id %}"
+                               class="btn btn-sm btn-primary">
+                                <i class="bi bi-calendar-check"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-3">
+                            No students found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <nav class="mt-3">
+            <ul class="pagination justify-content-center">
+
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ page_obj.previous_page_number }}&name={{ name_query }}&course={{ course_filter }}">
+                        Previous
+                    </a>
+                </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ page_obj.next_page_number }}&name={{ name_query }}&course={{ course_filter }}">
+                        Next
+                    </a>
+                </li>
+                {% endif %}
+
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

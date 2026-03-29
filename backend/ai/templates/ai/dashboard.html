@@ -1,0 +1,272 @@
+{% extends 'ai/base.html' %}
+
+{% block title %}AI Assistant Dashboard - {{ block.super }}{% endblock %}
+
+{% block ai_content %}
+
+<!-- Hero Section -->
+<div class="ai-gradient-bg">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="display-4 fw-bold mb-3">
+                <i class="bi bi-robot me-3"></i>AI Assistant
+            </h1>
+            <p class="lead mb-0">
+                Powered by advanced AI to help you manage students, leads, attendance, and more.
+                Ask questions in natural language and get instant insights.
+            </p>
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="badge-ai">
+                <i class="bi bi-lightning-charge-fill me-2"></i>Powered by {{ ai_provider|default:"OpenAI" }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="metric-card">
+            <div class="metric-value">5</div>
+            <div class="metric-label">AI Features</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="metric-card">
+            <div class="metric-value">{{ total_queries|default:"0" }}</div>
+            <div class="metric-label">Total Queries</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="metric-card">
+            <div class="metric-value">{{ avg_response_time|default:"2.5" }}s</div>
+            <div class="metric-label">Avg Response Time</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="metric-card">
+            <div class="metric-value">{{ success_rate|default:"98" }}%</div>
+            <div class="metric-label">Success Rate</div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Features Grid -->
+<div class="row">
+    <!-- Feature 1: Admin Assistant -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="ai-card">
+            <div class="ai-icon">
+                <i class="bi bi-chat-dots-fill"></i>
+            </div>
+            <h4 class="fw-bold mb-3">Admin Assistant</h4>
+            <p class="text-muted mb-3">
+                Ask natural language questions about students, leads, fees, attendance, and documents.
+            </p>
+            <div class="mb-3">
+                <span class="feature-badge badge-success">Natural Language</span>
+                <span class="feature-badge badge-success">Multi-Domain</span>
+            </div>
+            <p class="small text-muted mb-3">
+                <strong>Example:</strong> "Which students have pending fees?"
+            </p>
+            <a href="{% url 'ai:admin_assistant' %}" class="btn btn-ai-primary w-100">
+                <i class="bi bi-arrow-right-circle me-2"></i>Open Assistant
+            </a>
+        </div>
+    </div>
+
+    <!-- Feature 2: Attendance Insights -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="ai-card">
+            <div class="ai-icon">
+                <i class="bi bi-calendar-check-fill"></i>
+            </div>
+            <h4 class="fw-bold mb-3">Attendance Insights</h4>
+            <p class="text-muted mb-3">
+                Identify at-risk students, analyze attendance trends, and get monthly summaries.
+            </p>
+            <div class="mb-3">
+                <span class="feature-badge badge-critical">At-Risk Detection</span>
+                <span class="feature-badge badge-warning">Trends</span>
+            </div>
+            <p class="small text-muted mb-3">
+                <strong>Example:</strong> "Show students with attendance below 75%"
+            </p>
+            <a href="{% url 'ai:attendance_insights' %}" class="btn btn-ai-primary w-100">
+                <i class="bi bi-arrow-right-circle me-2"></i>View Insights
+            </a>
+        </div>
+    </div>
+
+    <!-- Feature 3: Document QA -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="ai-card">
+            <div class="ai-icon">
+                <i class="bi bi-file-earmark-text-fill"></i>
+            </div>
+            <h4 class="fw-bold mb-3">Document Q&A</h4>
+            <p class="text-muted mb-3">
+                Ask questions about document status, missing documents, and verification.
+            </p>
+            <div class="mb-3">
+                <span class="feature-badge badge-success">Status Tracking</span>
+                <span class="feature-badge badge-warning">Missing Docs</span>
+            </div>
+            <p class="small text-muted mb-3">
+                <strong>Example:</strong> "Which students have missing Aadhaar?"
+            </p>
+            <a href="{% url 'ai:document_qa' %}" class="btn btn-ai-primary w-100">
+                <i class="bi bi-arrow-right-circle me-2"></i>Ask Questions
+            </a>
+        </div>
+    </div>
+
+    <!-- Feature 4: Lead Intelligence -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="ai-card">
+            <div class="ai-icon">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <h4 class="fw-bold mb-3">Lead Intelligence</h4>
+            <p class="text-muted mb-3">
+                Prioritize leads as Hot/Warm/Cold and get follow-up recommendations.
+            </p>
+            <div class="mb-3">
+                <span class="feature-badge badge-hot">Hot Leads</span>
+                <span class="feature-badge badge-warm">Warm Leads</span>
+                <span class="feature-badge badge-cold">Cold Leads</span>
+            </div>
+            <p class="small text-muted mb-3">
+                <strong>Example:</strong> "Show me hot leads that need follow-up"
+            </p>
+            <a href="{% url 'ai:lead_intelligence' %}" class="btn btn-ai-primary w-100">
+                <i class="bi bi-arrow-right-circle me-2"></i>Analyze Leads
+            </a>
+        </div>
+    </div>
+
+    <!-- Feature 5: Accounts Advisor -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="ai-card">
+            <div class="ai-icon">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+            <h4 class="fw-bold mb-3">Accounts Advisor</h4>
+            <p class="text-muted mb-3">
+                Get financial insights, pending fee analysis, and course-wise summaries.
+            </p>
+            <div class="mb-3">
+                <span class="feature-badge badge-critical">Pending Fees</span>
+                <span class="feature-badge badge-warning">Risk Analysis</span>
+            </div>
+            <p class="small text-muted mb-3">
+                <strong>Example:</strong> "Show pending fees by course"
+            </p>
+            <a href="{% url 'ai:accounts_advisor' %}" class="btn btn-ai-primary w-100">
+                <i class="bi bi-arrow-right-circle me-2"></i>View Analysis
+            </a>
+        </div>
+    </div>
+
+    <!-- Coming Soon: More Features -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="ai-card" style="opacity: 0.7;">
+            <div class="ai-icon" style="background: #6c757d;">
+                <i class="bi bi-stars"></i>
+            </div>
+            <h4 class="fw-bold mb-3">More Features Coming</h4>
+            <p class="text-muted mb-3">
+                We're constantly adding new AI capabilities. Stay tuned for predictive analytics, voice commands, and
+                more!
+            </p>
+            <div class="mb-3">
+                <span class="feature-badge" style="background: #6c757d; color: white;">Coming Soon</span>
+            </div>
+            <button class="btn btn-ai-secondary w-100" disabled>
+                <i class="bi bi-hourglass-split me-2"></i>In Development
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Tips -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert-ai">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-lightbulb-fill me-2"></i>Quick Tips for Using AI Assistant
+            </h5>
+            <div class="row">
+                <div class="col-md-4 mb-2">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                    <strong>Be specific:</strong> "Show students with fees > Rs 5000"
+                </div>
+                <div class="col-md-4 mb-2">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                    <strong>Use natural language:</strong> Just ask like you're talking to a person
+                </div>
+                <div class="col-md-4 mb-2">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                    <strong>Try examples:</strong> Each feature has sample queries to get started
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity (if available) -->
+{% if recent_queries %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="ai-card">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-clock-history me-2"></i>Recent AI Queries
+            </h5>
+            <div class="list-group list-group-flush">
+                {% for query in recent_queries %}
+                <div class="list-group-item border-0 px-0">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <i class="bi bi-chat-left-text text-primary me-2"></i>
+                            <strong>{{ query.query }}</strong>
+                            <br>
+                            <small class="text-muted">{{ query.service }} • {{ query.timestamp|timesince }} ago</small>
+                        </div>
+                        <span class="badge bg-success">Success</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+<script>
+    function handleFeatureSelection(feature) {
+        const queryInput = document.getElementById('query-input');
+        const resultContainer = document.getElementById('result-container');
+
+        fetch('/api/feature-query/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                query: queryInput.value,
+                feature: feature
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            resultContainer.innerHTML = data.answer || data.error;
+        })
+        .catch(error => {
+            resultContainer.innerHTML = 'An error occurred: ' + error;
+        });
+    }
+</script>

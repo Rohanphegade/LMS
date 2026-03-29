@@ -1,0 +1,92 @@
+{% extends 'dashboard/base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4 fw-bold">Accounts / Fees</h2>
+
+    <!-- Filter Form -->
+    <div class="card card-custom bg-white p-3 mb-3">
+        <form method="get" action="{% url 'dashboard_accounts' %}" class="row g-3 align-items-end">
+            <!-- Name Search Input -->
+            <div class="col-md-3">
+                <label for="nameSearch" class="form-label fw-semibold">Search by Name</label>
+                <input type="text" class="form-control" id="nameSearch" name="name" placeholder="Enter student name..."
+                    value="{{ name_query }}">
+            </div>
+
+            <!-- Course Filter -->
+            <div class="col-md-3">
+                <label for="courseFilter" class="form-label fw-semibold">Course</label>
+                <select class="form-select" id="courseFilter" name="course">
+                    <option value="">All Courses</option>
+                    {% for course in all_courses %}
+                    <option value="{{ course }}" {% if course_filter == course %}selected{% endif %}>{{ course }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Pending Fees Filter -->
+            <div class="col-md-2">
+                <label for="pendingFeesFilter" class="form-label fw-semibold">Fee Status</label>
+                <select class="form-select" id="pendingFeesFilter" name="pending_fees">
+                    <option value="">All Students</option>
+                    <option value="yes" {% if pending_fees_filter == 'yes' %}selected{% endif %}>Pending Fees Only
+                    </option>
+                </select>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-funnel"></i> Apply Filters
+                </button>
+                <a href="{% url 'dashboard_accounts' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i> Clear Filters
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Student List Table -->
+    <div class="card card-custom bg-white p-4">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Total Fees</th>
+                        <th>Paid</th>
+                        <th>Pending</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student.full_name }}</td>
+                        <td>{{ student.course_name }}</td>
+                        <td>₹ {{ student.total_fees }}</td>
+                        <td class="text-success">₹ {{ student.paid_fees }}</td>
+                        <td class="text-danger">₹ {{ student.remaining_fees }}</td>
+                        <td>
+                            {% if student.remaining_fees == 0 %}
+                            <span class="badge bg-success">Paid</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No fee records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</div>
+{% endblock %}

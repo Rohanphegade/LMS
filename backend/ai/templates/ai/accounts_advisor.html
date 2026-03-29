@@ -1,0 +1,208 @@
+{% extends 'ai/base.html' %}
+
+{% block title %}Accounts Advisor - {{ block.super }}{% endblock %}
+
+{% block ai_content %}
+
+<!-- Header -->
+<div class="ai-gradient-bg">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h2 class="fw-bold mb-2">
+                <i class="bi bi-cash-stack me-2"></i>Accounts Advisor
+            </h2>
+            <p class="mb-0">AI-powered financial insights and fee analysis</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'ai:dashboard' %}" class="btn btn-ai-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Analysis Options -->
+    <div class="col-lg-4">
+        <div class="ai-card">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-sliders me-2"></i>Financial Analysis
+            </h5>
+
+            <form id="accountsForm">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Select Analysis</label>
+                    <select class="form-select" id="queryType" required>
+                        <option value="pending_fees" selected>Pending Fees</option>
+                        <option value="defaulters">Defaulter Risk Analysis</option>
+                        <option value="course_summary">Course-Wise Summary</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-ai-primary w-100" id="analyzeBtn">
+                    <i class="bi bi-graph-up me-2"></i>Analyze Accounts
+                </button>
+            </form>
+        </div>
+
+        <!-- Important Note -->
+        <div class="alert-ai mt-3">
+            <h6 class="fw-bold mb-2">
+                <i class="bi bi-shield-check me-2"></i>Conservative Analysis
+            </h6>
+            <small>
+                AI uses conservative language and acknowledges uncertainty. Predictions are indicators, not certainties.
+                Always verify with individual student circumstances.
+            </small>
+        </div>
+
+        <!-- Quick Tips -->
+        <div class="ai-card mt-3">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-lightbulb-fill text-warning me-2"></i>Analysis Types
+            </h6>
+            <div class="small">
+                <div class="mb-2">
+                    <strong>Pending Fees:</strong> Students with unpaid amounts
+                </div>
+                <div class="mb-2">
+                    <strong>Defaulter Risk:</strong> Payment pattern analysis
+                </div>
+                <div class="mb-0">
+                    <strong>Course Summary:</strong> Revenue by course
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="col-lg-8">
+        <div class="ai-card" id="resultsCard">
+            <div class="text-center py-5" id="emptyState">
+                <i class="bi bi-cash-stack" style="font-size: 4rem; color: #667eea; opacity: 0.3;"></i>
+                <h5 class="text-muted mt-3">Select analysis type and click "Analyze Accounts"</h5>
+                <p class="text-muted">Get AI-powered financial insights</p>
+            </div>
+
+            <div id="resultsContent" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-robot me-2"></i>AI Financial Analysis
+                    </h5>
+                    <button class="btn btn-sm btn-ai-secondary" onclick="exportResults()">
+                        <i class="bi bi-download me-1"></i>Export
+                    </button>
+                </div>
+
+                <div id="aiResponse" class="p-3 bg-light rounded"></div>
+
+                <div id="financialStats" class="row mt-4" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const accountsForm = document.getElementById('accountsForm');
+    const emptyState = document.getElementById('emptyState');
+    const resultsContent = document.getElementById('resultsContent');
+
+    accountsForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const queryType = document.getElementById('queryType').value;
+
+        emptyState.style.display = 'none';
+        resultsContent.style.display = 'block';
+        document.getElementById('aiResponse').innerHTML = `
+            <div class="text-center py-4">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-3 text-muted">Analyzing financial data...</p>
+            </div>
+        `;
+
+        showLoading('analyzeBtn');
+
+        try {
+            const response = await fetch('{% url "ai:accounts_advisor_api" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ query_type: queryType })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                const formattedAnswer = formatAIResponse(data.answer);
+                document.getElementById('aiResponse').innerHTML = formattedAnswer;
+
+                if (data.metadata) {
+                    displayFinancialStats(data.metadata, queryType);
+                }
+
+                showSuccess('Analysis complete!');
+            } else {
+                document.getElementById('aiResponse').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        ${data.error || 'Failed to analyze accounts.'}
+                    </div>
+                `;
+            }
+        } catch (error) {
+            document.getElementById('aiResponse').innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Network error. Please try again.
+                </div>
+            `;
+        } finally {
+            hideLoading('analyzeBtn', '<i class="bi bi-graph-up me-2"></i>Analyze Accounts');
+        }
+    });
+
+    function displayFinancialStats(metadata, queryType) {
+        let statsHTML = '';
+
+        if (queryType === 'pending_fees' && metadata.total_pending !== undefined) {
+            statsHTML = `
+                <div class="col-md-6">
+                    <div class="text-center p-3 bg-light rounded">
+                        <div class="fw-bold text-danger" style="font-size: 1.8rem;">Rs ${metadata.total_pending.toLocaleString()}</div>
+                        <small class="text-muted">Total Pending</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-center p-3 bg-light rounded">
+                        <div class="fw-bold text-warning" style="font-size: 1.8rem;">${metadata.student_count || 0}</div>
+                        <small class="text-muted">Students with Pending Fees</small>
+                    </div>
+                </div>
+            `;
+        }
+
+        if (statsHTML) {
+            document.getElementById('financialStats').innerHTML = statsHTML;
+            document.getElementById('financialStats').style.display = 'flex';
+        }
+    }
+
+    function exportResults() {
+        const results = document.getElementById('aiResponse').innerText;
+        const blob = new Blob([results], { type: 'text/plain' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `accounts_analysis_${new Date().toISOString().split('T')[0]}.txt`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+        showSuccess('Results exported!');
+    }
+</script>
+
+{% endblock %}
