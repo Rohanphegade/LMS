@@ -471,3 +471,75 @@ def api_manage_users(request, user_id=None):
             return JsonResponse({'error': 'User not found.'}, status=404)
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=500)
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def api_register(request):
+    """Student self-registration via JSON POST."""
+    from django.contrib.auth.models import User, Group
+    from student.models import Student
+    import datetime
+    
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'Invalid JSON'}, status=400)
+
+    full_name = data.get('full_name', '').strip()
+    email = data.get('email', '').strip().lower()
+    phone = data.get('phone', '').strip()
+    course_name = data.get('course_name', '').strip()
+    password = data.get('password', '')
+
+    if not all([full_name, email, phone, course_name, password]):
+        return JsonResponse({'error': 'All fields are required.'}, status=400)
+
+    if User.objects.filter(username=email).exists() or User.objects.filter(email=email).exists():
+        return JsonResponse({'error': 'A user with this email already exists.'}, status=400)
+
+    try:
+        # Create User
+        user = User.objects.create_user(username=email, email=email, password=password)
+        if ' ' in full_name:
+            first, last = full_name.split(' ', 1)
+            user.first_name = first
+            user.last_name = last
+        else:
+            user.first_name = full_name
+        user.save()
+
+        # Add to Student group
+        student_group, _ = Group.objects.get_or_create(name='Student')
+        user.groups.add(student_group)
+
+        # Create Student Profile
+        student = Student.objects.create(
+            user=user,
+            full_name=full_name,
+            email=email,
+            phone=phone,
+            course_name=course_name,
+            admission_date=datetime.date.today(),
+            total_fees=0,
+            status='active'
+        )
+        
+        # Automatically log the user in after registration
+        login(request, user)
+
+        return JsonResponse({
+            'success': True,
+            'message': 'Registration successful!',
+            'user': {
+                'username': user.username,
+                'full_name': full_name,
+                'role': 'Student',
+                'is_student': True,
+                'must_change_password': False
+            }
+        })
+    except Exception as e:
+        if 'user' in locals():
+            user.delete()
+        return JsonResponse({'error': f'Registration failed: {str(e)}'}, status=500)

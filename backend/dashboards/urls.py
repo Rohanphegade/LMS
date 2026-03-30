@@ -17,6 +17,7 @@ urlpatterns = [
     # JSON API endpoints for React frontend
     path('api/auth/login/', api_views.api_login, name='api_login'),
     path('api/auth/logout/', api_views.api_logout, name='api_logout'),
+    path('api/auth/register/', api_views.api_register, name='api_register'),
     path('api/auth/change-password/', api_views.api_change_password, name='api_change_password'),
     path('api/auth/me/', api_views.api_me, name='api_me'),
     path('api/auth/users/', api_views.api_manage_users, name='api_manage_users'),

@@ -16,6 +16,7 @@ import AttendanceImportPage from './pages/AttendanceImportPage';
 import CertificatePage from './pages/CertificatePage';
 import SettingsPage from './pages/SettingsPage';
 import UserManagementPage from './pages/UserManagementPage';
+import RegisterPage from './pages/RegisterPage';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
@@ -57,6 +58,7 @@ function App() {
         <Routes>
           {/* Auth routes */}
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
 
           {/* Protected routes */}
           <Route path="/admin" element={

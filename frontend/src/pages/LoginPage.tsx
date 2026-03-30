@@ -389,6 +389,30 @@ const LoginPage: React.FC = () => {
                             </button>
                         ))}
                     </div>
+
+                    {/* Registration Link */}
+                    <p style={{ 
+                        textAlign: 'center', 
+                        marginTop: '32px', 
+                        fontSize: '14px', 
+                        color: 'var(--text-muted)'
+                    }}>
+                        Don't have an account?{' '}
+                        <button 
+                            onClick={() => navigate('/register')}
+                            style={{ 
+                                background: 'none', 
+                                border: 'none', 
+                                color: 'var(--primary)', 
+                                fontWeight: 700, 
+                                cursor: 'pointer', 
+                                padding: 0,
+                                fontSize: '14px'
+                            }}
+                        >
+                            Create Student Account
+                        </button>
+                    </p>
                 </div>
             </div>
         </div>
