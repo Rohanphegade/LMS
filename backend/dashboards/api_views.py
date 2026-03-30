@@ -522,7 +522,8 @@ def api_register(request):
             course_name=course_name,
             admission_date=datetime.date.today(),
             total_fees=0,
-            status='active'
+            status='active',
+            has_changed_password=True
         )
         
         # Automatically log the user in after registration
