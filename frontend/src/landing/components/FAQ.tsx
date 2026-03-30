@@ -45,9 +45,9 @@ const faqs = [
 ]
 
 export default function FAQ() {
-  const [openId, setOpenId] = useState(null)
+  const [openId, setOpenId] = useState<number | null>(null)
 
-  const toggle = (id) => setOpenId(openId === id ? null : id)
+  const toggle = (id: number) => setOpenId(openId === id ? null : id)
 
   return (
     <section className="faq-section section" id="faq">

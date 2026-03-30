@@ -1,3 +1,4 @@
+import React from 'react'
 import { Link } from 'react-router-dom'
 import './Hero.css'
 
@@ -17,10 +18,6 @@ const heroTags = [
 ]
 
 export default function Hero() {
-  const scrollToCourses = (e: React.MouseEvent) => {
-    e.preventDefault()
-    document.querySelector('#courses')?.scrollIntoView({ behavior: 'smooth' })
-  }
 
   return (
     <section className="hero" id="hero">

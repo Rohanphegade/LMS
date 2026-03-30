@@ -8,7 +8,7 @@ const stats = [
   { icon: '🏆', value: 500, suffix: '+', label: 'Certificates Issued', color: 'green' },
 ]
 
-function useCountUp(target, duration = 2000, shouldStart) {
+function useCountUp(target: number, duration: number = 2000, shouldStart: boolean) {
   const [count, setCount] = useState(0)
 
   useEffect(() => {
@@ -30,7 +30,15 @@ function useCountUp(target, duration = 2000, shouldStart) {
   return count
 }
 
-function StatCard({ stat, shouldStart }) {
+interface Stat {
+  icon: string;
+  value: number;
+  suffix: string;
+  label: string;
+  color: string;
+}
+
+function StatCard({ stat, shouldStart }: { stat: Stat; shouldStart: boolean }) {
   const count = useCountUp(stat.value, 1800, shouldStart)
 
   return (

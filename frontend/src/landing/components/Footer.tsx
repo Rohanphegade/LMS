@@ -1,3 +1,4 @@
+import React from 'react'
 import './Footer.css'
 
 const footerLinks = {
@@ -33,7 +34,7 @@ const courses = [
 ]
 
 export default function Footer() {
-  const scrollToSection = (e, href) => {
+  const scrollToSection = (e: React.MouseEvent, href: string) => {
     if (href.startsWith('#')) {
       e.preventDefault()
       document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
