@@ -13,6 +13,10 @@ from django.core.paginator import Paginator
 from student.models import Student, Lead
 from documents.models import Document
 from django.contrib.auth.decorators import login_required
+import requests
+import datetime
+from django.conf import settings
+from django.contrib.auth.models import User, Group
 from accounts.utils import is_student, is_admin_or_manager, is_staff
 
 
@@ -87,6 +91,96 @@ def api_login(request):
             print(f"LOGIN FAILED: No user found for '{username_input}'. Check if the email matches a student record.")
         
         return JsonResponse({'error': 'Invalid username or password.'}, status=401)
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def api_google_login(request):
+    """Verify Google token, find or create user, and log them in."""
+    try:
+        data = json.loads(request.body)
+        access_token = data.get('access_token')
+        
+        if not access_token:
+            return JsonResponse({'error': 'Access token is required.'}, status=400)
+
+        # 1. Verify with Google's userinfo endpoint
+        google_res = requests.get(
+            'https://www.googleapis.com/oauth2/v3/userinfo',
+            params={'access_token': access_token}
+        )
+        
+        if not google_res.ok:
+            return JsonResponse({'error': 'Invalid or expired Google token.'}, status=401)
+        
+        user_info = google_res.json()
+        email = user_info.get('email', '').strip().lower()
+        full_name = user_info.get('name', '').strip()
+
+        if not email:
+            return JsonResponse({'error': 'Email not provided by Google.'}, status=400)
+
+        # 2. Find or create the user
+        user = User.objects.filter(email__iexact=email).first()
+        is_new_user = False
+        
+        if not user:
+            # Create a new user
+            username = email
+            user = User.objects.create_user(username=username, email=email)
+            if ' ' in full_name:
+                user.first_name, user.last_name = full_name.split(' ', 1)
+            else:
+                user.first_name = full_name
+            user.save()
+            
+            # Add to Student group by default
+            student_group, _ = Group.objects.get_or_create(name='Student')
+            user.groups.add(student_group)
+            is_new_user = True
+
+        # 3. Handle Student Profile
+        from student.models import Student
+        student_profile = Student.objects.filter(user=user).first()
+        if not student_profile and user.groups.filter(name='Student').exists():
+            # Create a student record if missing
+            student_profile = Student.objects.create(
+                user=user,
+                full_name=full_name or user.username,
+                email=email,
+                admission_date=datetime.date.today(),
+                total_fees=0,
+                status='active',
+                has_changed_password=True  # Google users don't need to change password
+            )
+        elif student_profile:
+            # Ensure Google users don't see the change password prompt
+            student_profile.has_changed_password = True
+            student_profile.save()
+
+        # 4. Log the user in
+        login(request, user)
+        
+        return JsonResponse({
+            'success': True,
+            'is_new': is_new_user,
+            'user': {
+                'username': user.username,
+                'full_name': user.get_full_name() or user.username,
+                'is_superuser': user.is_superuser,
+                'role': 'Super Admin' if user.is_superuser else (
+                    'Manager' if user.groups.filter(name='Manager').exists() else (
+                        'Student' if user.groups.filter(name='Student').exists() else 'Staff'
+                    )
+                ),
+                'is_student': user.groups.filter(name='Student').exists(),
+                'must_change_password': False
+            }
+        })
+
+    except Exception as e:
+        print(f"GOOGLE LOGIN ERROR: {str(e)}")
+        return JsonResponse({'error': f"Internal server error: {str(e)}"}, status=500)
 
 
 @login_required

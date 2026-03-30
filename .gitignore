@@ -33,3 +33,7 @@ backend/.env
 .env*
 !.env*.example
 backend/staticfiles/
+
+
+secrets
+./secrets/*

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, Loader2, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useGoogleLogin } from '@react-oauth/google';
 
 const LoginPage: React.FC = () => {
     const navigate = useNavigate();
@@ -40,6 +41,35 @@ const LoginPage: React.FC = () => {
             setLoading(false);
         }
     };
+
+    const handleGoogleSuccess = async (tokenResponse: any) => {
+        setLoading(true);
+        setError(null);
+        try {
+            // We'll send the access token to the backend
+            const res = await fetch('/api/auth/google/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ access_token: tokenResponse.access_token }),
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                await refreshUser();
+                navigate('/admin');
+            } else {
+                setError(data.error || 'Google login failed.');
+            }
+        } catch (_) {
+            setError('Unable to connect to the server.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const loginWithGoogle = useGoogleLogin({
+        onSuccess: handleGoogleSuccess,
+        onError: () => setError('Google login failed.')
+    });
 
     const inputStyle = (name: string): React.CSSProperties => ({
         width: '100%',
@@ -365,29 +395,26 @@ const LoginPage: React.FC = () => {
                     </div>
 
                     {/* Social Buttons */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                        {[
-                            { logo: 'https://www.google.com/favicon.ico', name: 'Google' },
-                            { logo: 'https://www.microsoft.com/favicon.ico', name: 'Microsoft' },
-                        ].map(({ logo, name }) => (
-                            <button
-                                key={name}
-                                style={{
-                                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
-                                    height: '48px',
-                                    background: 'var(--bg-surface)',
-                                    border: '1px solid var(--border)',
-                                    borderRadius: '12px',
-                                    color: 'var(--text-main)', fontSize: '14px', fontWeight: 600, cursor: 'pointer',
-                                    transition: 'background 0.2s',
-                                }}
-                                onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg-aside)')}
-                                onMouseLeave={e => (e.currentTarget.style.background = 'var(--bg-surface)')}
-                            >
-                                <img src={logo} alt={name} style={{ width: '18px', height: '18px', objectFit: 'contain' }} />
-                                {name}
-                            </button>
-                        ))}
+                    <div style={{ display: 'flex', gap: '12px' }}>
+                        <button
+                            onClick={() => loginWithGoogle()}
+                            type="button"
+                            style={{
+                                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
+                                width: '100%',
+                                height: '48px',
+                                background: 'var(--bg-surface)',
+                                border: '1px solid var(--border)',
+                                borderRadius: '12px',
+                                color: 'var(--text-main)', fontSize: '14px', fontWeight: 600, cursor: 'pointer',
+                                transition: 'background 0.2s',
+                            }}
+                            onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg-aside)')}
+                            onMouseLeave={e => (e.currentTarget.style.background = 'var(--bg-surface)')}
+                        >
+                            <img src="https://www.google.com/favicon.ico" alt="Google" style={{ width: '18px', height: '18px', objectFit: 'contain' }} />
+                            Sign in with Google
+                        </button>
                     </div>
 
                     {/* Registration Link */}

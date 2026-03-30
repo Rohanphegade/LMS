@@ -378,6 +378,36 @@ python manage.py test_ai_service attendance_insight at_risk
 
 ---
 
+## 🔑 Google OAuth2 Setup
+
+To enable "Login with Google", follow these steps to configure your Google Cloud Project:
+
+### 1. Create Google Cloud Project
+- Go to the [Google Cloud Console](https://console.cloud.google.com/).
+- Create a new project named **Simplesphere LMS**.
+
+### 2. Configure OAuth Consent Screen
+- Select **User Type: External**.
+- Fill in the App Name (`Simplesphere LMS`), support email, and developer contact info.
+- **Scopes**: Add `.../auth/userinfo.email` and `.../auth/userinfo.profile`.
+- **Publish**: Click "Publish App" to move it from Testing to Production to avoid "Unverified App" warnings.
+
+### 3. Generate Credentials (OAuth Client ID)
+- Go to **Credentials** > **Create Credentials** > **OAuth client ID**.
+- **Application Type**: Web application.
+- **Authorized JavaScript origins**:
+  - `http://localhost:5173` (Local Dev)
+  - `https://students.simplesphere.in` (Production)
+- **Authorized redirect URIs**:
+  - `http://localhost:5173` (Local Dev)
+  - `https://students.simplesphere.in` (Production)
+- **Copy the Client ID**: You will need this for your frontend env variables.
+
+> [!IMPORTANT]
+> **Production Note**: Google requires **HTTPS** for all production origins (except localhost). Ensure your deployed site is served over SSL.
+
+---
+
 ## Installation & Setup
 
 ### Prerequisites
@@ -498,6 +528,10 @@ CELERY_TASK_ALWAYS_EAGER=True   # Set True to skip Redis in dev
 
 # Sentry (optional)
 SENTRY_DSN=
+
+# Google OAuth2 (New)
+VITE_GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
 ```
 
 ---

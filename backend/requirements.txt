@@ -27,3 +27,4 @@ openpyxl==3.1.2
 
 # Error Tracking (Optional but used in settings.py)
 sentry-sdk==2.22.0
+requests==2.32.3
