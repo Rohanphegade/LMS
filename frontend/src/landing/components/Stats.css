@@ -1,0 +1,78 @@
+.stats-section {
+  padding: 60px 0;
+  position: relative;
+  z-index: 1;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.stat-card {
+  padding: 32px 24px;
+  text-align: center;
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  transition: var(--transition-medium);
+}
+
+.stat-blue::before { background: linear-gradient(90deg, transparent, var(--color-blue-primary), transparent); }
+.stat-purple::before { background: linear-gradient(90deg, transparent, var(--color-purple), transparent); }
+.stat-cyan::before { background: linear-gradient(90deg, transparent, var(--color-cyan), transparent); }
+.stat-green::before { background: linear-gradient(90deg, transparent, var(--color-green), transparent); }
+
+.stat-icon {
+  font-size: 2.2rem;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.stat-number {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 800;
+  color: var(--color-text-primary);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.stat-blue .stat-number { color: var(--color-blue-light); }
+.stat-purple .stat-number { color: var(--color-purple-light); }
+.stat-cyan .stat-number { color: var(--color-cyan); }
+.stat-green .stat-number { color: #34d399; }
+
+.stat-label {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .stat-card {
+    padding: 24px 16px;
+  }
+}

@@ -1,0 +1,162 @@
+.hiw-section {
+  position: relative;
+  overflow: hidden;
+}
+
+.hiw-steps {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  position: relative;
+  margin-bottom: 48px;
+}
+
+.hiw-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+}
+
+.hiw-step-number {
+  font-family: var(--font-heading);
+  font-size: 3.5rem;
+  font-weight: 900;
+  line-height: 1;
+  opacity: 0.1;
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.hiw-step-blue .hiw-step-number { color: var(--color-blue-primary); }
+.hiw-step-purple .hiw-step-number { color: var(--color-purple); }
+.hiw-step-cyan .hiw-step-number { color: var(--color-cyan); }
+.hiw-step-green .hiw-step-number { color: var(--color-green); }
+
+.hiw-step-content {
+  width: 100%;
+  padding: 28px 20px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+  margin-top: 20px;
+}
+
+.hiw-step-blue .hiw-step-content { border-top: 2px solid rgba(79, 142, 247, 0.4); }
+.hiw-step-purple .hiw-step-content { border-top: 2px solid rgba(124, 58, 237, 0.4); }
+.hiw-step-cyan .hiw-step-content { border-top: 2px solid rgba(6, 182, 212, 0.4); }
+.hiw-step-green .hiw-step-content { border-top: 2px solid rgba(16, 185, 129, 0.4); }
+
+.hiw-step-icon {
+  font-size: 2.5rem;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.hiw-step:hover .hiw-step-icon {
+  transform: scale(1.15) rotate(-5deg);
+}
+
+.hiw-step-title {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.hiw-step-desc {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  line-height: 1.65;
+}
+
+/* Connector arrows */
+.hiw-connector {
+  position: absolute;
+  top: 60px;
+  right: -20px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+}
+
+.hiw-connector-blue { color: rgba(79, 142, 247, 0.4); }
+.hiw-connector-purple { color: rgba(124, 58, 237, 0.4); }
+.hiw-connector-cyan { color: rgba(6, 182, 212, 0.4); }
+
+/* Bottom banner */
+.hiw-bottom {
+  padding: 28px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  border: 1px solid rgba(79, 142, 247, 0.15);
+  background: linear-gradient(135deg, rgba(79,142,247,0.06), rgba(124,58,237,0.04));
+}
+
+.hiw-bottom-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hiw-bottom-badge {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #34d399;
+  letter-spacing: 0.04em;
+}
+
+.hiw-bottom-content p {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.hiw-bottom-content strong {
+  color: var(--color-blue-light);
+}
+
+@media (max-width: 900px) {
+  .hiw-steps {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .hiw-connector {
+    display: none;
+  }
+
+  .hiw-step-content {
+    text-align: left;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 20px;
+    flex-wrap: wrap;
+  }
+  
+  .hiw-step-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .hiw-bottom {
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+  }
+}

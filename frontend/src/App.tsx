@@ -17,6 +17,7 @@ import CertificatePage from './pages/CertificatePage';
 import SettingsPage from './pages/SettingsPage';
 import UserManagementPage from './pages/UserManagementPage';
 import RegisterPage from './pages/RegisterPage';
+import LandingPage from './pages/LandingPage';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
@@ -165,8 +166,8 @@ function App() {
             </DashboardLayout>
           } />
 
-          {/* Redirect from root to login */}
-          <Route path="/" element={<Navigate to="/login" replace />} />
+          {/* Redirect from root to landing page */}
+          <Route path="/" element={<LandingPage />} />
         </Routes>
       </Router>
       </AuthProvider>
